@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d16" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="MEGA GODZILLA: Miasto w Gruzach — zręcznościowa gra o tytanie niszczącym metropolię. Wersja na telefon i przeglądarkę." />
+
+  <title>MEGA GODZILLA: Miasto w Gruzach</title>
+
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png" />
+  <link rel="stylesheet" href="css/reset.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ============================== PLANSZA ============================== -->
+  <canvas id="game" aria-label="Plansza gry"></canvas>
+
+  <!-- baner informujący o wejściu na nową mapę -->
+  <div id="map-banner" role="status" aria-live="polite">NOWA MAPA</div>
+
+  <!-- licznik klatek (diagnostyka) -->
+  <div class="fps-chip"><span id="fps-val">60</span> FPS</div>
+
+  <!-- ================================ HUD =============================== -->
+  <div id="hud">
+
+    <div class="hud-top">
+      <div class="panel bars">
+        <div class="bar-row">
+          <span class="bar-label">HP</span>
+          <span class="bar-track"><span class="bar-fill" id="hp-fill"></span></span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">Laser</span>
+          <span class="bar-track"><span class="bar-fill" id="energy-fill"></span></span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">Fala</span>
+          <span class="bar-track"><span class="bar-fill" id="wave-cd-fill"></span></span>
+          <span class="cd-text" id="wave-cd-text">GOTOWA</span>
+        </div>
+        <div class="bar-row" id="shield-row">
+          <span class="bar-label">Tarcza</span>
+          <span class="bar-track"><span class="bar-fill" id="shield-fill"></span></span>
+        </div>
+      </div>
+
+      <div class="panel stats">
+        <div class="stat-box">
+          <div class="stat-label">Wynik (suma)</div>
+          <div class="stat-val" id="score-val">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Kombo</div>
+          <div class="stat-val" id="combo-val">x1</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Mapa</div>
+          <div class="stat-val" id="map-val">1</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Fala</div>
+          <div class="stat-val" id="wave-val">1</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="panel controls-hint">
+        <kbd>WASD</kbd> / strzałki — ruch &nbsp;·&nbsp;
+        <kbd>LPM</kbd> — celowanie i laser<br />
+        <kbd>Spacja</kbd> / <kbd>Shift</kbd> / <kbd>X</kbd> — fala uderzeniowa (CD 3.2 s)
+        &nbsp;·&nbsp; <kbd>P</kbd> — pauza
+      </div>
+      <button class="audio-btn" id="audio-btn" type="button">🔊 Dźwięk: WŁ</button>
+    </div>
+  </div>
+
+  <!-- ========================= WARSTWA DOTYKOWA ========================= -->
+  <!-- Obszar celowania: prawa część ekranu (przeciągnięcie palcem obraca tytana,
+       przytrzymanie włącza laser). -->
+  <div id="touch-fire" aria-hidden="true"></div>
+
+  <div id="touch-ui">
+    <div id="stick-left" aria-label="Drążek ruchu">
+      <div id="stick-knob"></div>
+    </div>
+
+    <div class="touch-actions">
+      <button class="touch-btn" id="btn-fullscreen" type="button">PEŁNY<br />EKRAN</button>
+      <button class="touch-btn" id="btn-pause" type="button">PAUZA</button>
+      <button class="touch-btn" id="btn-wave" type="button">FALA</button>
+    </div>
+  </div>
+
+  <div id="rotate-hint">
+    <div>
+      <strong>Obróć telefon poziomo</strong><br />
+      Gra najlepiej działa w orientacji poziomej.
+    </div>
+  </div>
+
+  <!-- ============================ EKRANY =============================== -->
+  <div id="overlay">
+
+    <div class="card" id="start-card">
+      <div class="version">v1.0 · wersja mobilna i desktopowa</div>
+      <h1>MEGA GODZILLA</h1>
+      <p class="sub">
+        Zniszcz wszystkie budynki i mosty, aby przejść na nową, losową mapę —
+        z zachowaniem dotychczasowego wyniku. Power-upy wypadają co 3–5 budynków
+        oraz co 15–25 pojazdów i helikopterów.
+      </p>
+
+      <div class="legend">
+        <div><span class="dot" style="background:#38bdf8"></span> Tarcza (ochrona przed obrażeniami)</div>
+        <div><span class="dot" style="background:#4ade80"></span> Regeneracja HP (+35 HP)</div>
+        <div><span class="dot" style="background:#f59e0b"></span> Mega zniszczenie (potężna fala)</div>
+        <div><span class="dot" style="background:#56ffbd"></span> Nowa mapa po zburzeniu miasta</div>
+      </div>
+
+      <p class="best-line" id="best-line" hidden>Najlepszy wynik: 0</p>
+      <button class="btn-primary" id="start-btn" type="button">Rozpocznij destrukcję</button>
+    </div>
+
+    <div class="card hidden" id="pause-card" role="dialog" aria-label="Pauza">
+      <h2 style="color:#ffd166">PAUZA</h2>
+      <p class="sub">Dotknij PAUZA na ekranie albo wciśnij <kbd>P</kbd>, żeby wrócić do gry.</p>
+    </div>
+
+    <div class="card hidden" id="gameover-card">
+      <h2 id="end-title">KONIEC GRY</h2>
+      <p class="sub" id="end-subtitle">Podsumowanie ze wszystkich rozegranych map.</p>
+
+      <div class="final-stats">
+        <div><strong id="final-score">0</strong>Wynik łączny</div>
+        <div><strong id="final-maps">1</strong>Mapy</div>
+        <div><strong id="final-buildings">0</strong>Budynki i mosty</div>
+        <div><strong id="final-units">0</strong>Jednostki</div>
+      </div>
+      <p class="best-line" id="best-line-end">Rekord: <span id="final-best">0</span></p>
+
+      <button class="btn-primary" id="restart-btn" type="button">Zagraj ponownie</button>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "name": "MEGA GODZILLA: Miasto w Gruzach",
+  "short_name": "Mega Godzilla",
+  "description": "Zręcznościowa gra o tytanie niszczącym metropolię. Wersja mobilna (dotyk) i desktopowa.",
+  "lang": "pl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#090d16",
+  "theme_color": "#090d16",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
